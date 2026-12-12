@@ -1030,21 +1030,27 @@ class LocalSessionManager(
 
         discoveryManager.unregisterHostService()
 
-        try { serverSocket?.close() } catch (_: Exception) {}
+        val oldServer = serverSocket
         serverSocket = null
 
-        connectedClients.values.forEach {
-            try { it.socket.close() } catch (_: Exception) {}
-        }
+        val oldClients = connectedClients.values.toList()
         connectedClients.clear()
 
-        try { clientSocket?.close() } catch (_: Exception) {}
+        val oldClientSocket = clientSocket
         clientSocket = null
         clientWriter = null
         clientLinkKey = null
         clientVoiceKey = null
         hostVoiceKey = null
         hostSessionId = ""
+
+        scope.launch {
+            try { oldServer?.close() } catch (_: Exception) {}
+            oldClients.forEach {
+                try { it.socket.close() } catch (_: Exception) {}
+            }
+            try { oldClientSocket?.close() } catch (_: Exception) {}
+        }
 
         _peers.value = emptyList()
         _chatMessages.value = emptyList()
