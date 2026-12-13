@@ -122,5 +122,6 @@ The workflow at `.github/workflows/build-apk.yml` uses **JDK 17** and builds `ap
   - Android 13+ requires **Nearby Wi-Fi Devices** (`NEARBY_WIFI_DEVICES`), while Android 8–12 requires **Location** (`ACCESS_FINE_LOCATION`) only for Android's Wi-Fi P2P/scan APIs. SecureCall does not upload or share GPS coordinates.
 - **No audio during call**:
   - Confirm **Microphone** permission was granted on both devices and neither device is muted. If loudspeaker feedback occurs at close range, toggle **Speaker** off or keep **Mic Noise Suppression** enabled in Settings.
-- **APK fails to install ("App not installed" / signature conflict)**:
-  - Uninstall any older build signed with a different keystore (`com.example` or old `com.securecall.offline` test key) before installing the new APK.
+- **APK fails to install ("There was a problem parsing the package" / ZArchiver "Data error")**:
+  - When downloading **Actions Artifacts**, GitHub wraps `app-debug.apk` inside `SecureCall-Android-APK.zip`. **Extract `app-debug.apk` to your Download folder first** before tapping to install—opening an APK directly inside ZArchiver without extracting can fail with `Data error` and hand a broken file to Android's package installer. Alternatively, download `app-debug.apk` directly from **GitHub Releases** (no `.zip` wrapper).
+  - If upgrading over an older build signed with a different keystore (`com.example` or another debug key), uninstall the previous app before installing the new APK.
